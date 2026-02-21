@@ -1,0 +1,27 @@
+name: continuous-integration-axel
+
+on:
+  push:
+    branches:
+      - main  # Cambié master por main porque es la que tienes en tu repo
+      - 'feature*'
+      - 'hotfix*'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v3
+
+      - name: Pruebas de SAST
+        run: echo "Ejecución de pruebas de SAST"
+
+      - name: Crear archivo de credenciales
+        run: |
+          sed -e "s/\${USERNAME}/${{ secrets.USERNAME }}/g" \
+              -e "s/\${PASSWORD}/${{ secrets.PASSWORD }}/g" \
+              credentials.ini.tpl > credentials.ini
+        
+      - name: Build docker image
+        run: docker build -t devops_ws --tag devops_ws_:$(date +%s) .
