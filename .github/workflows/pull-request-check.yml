@@ -1,0 +1,43 @@
+name: Pull Request Quality Gate
+
+on:
+  pull_request:
+    branches: [ master ]
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v3
+
+      - name: Analizar el código
+        [cite_start]run: echo "Realizando análisis de SAST" [cite: 173]
+
+      - name: Comprobar requisitos (Quality Gate)
+        id: check_file
+        run: |
+          if [ -f allow_pull_request.txt ]; then
+            echo "allow_pull=true" >> $GITHUB_ENV
+            echo "Archivo encontrado."
+          else
+            echo "allow_pull=false" >> $GITHUB_ENV
+            echo "Archivo NO encontrado."
+          fi [cite: 175, 176]
+
+      - name: Permitir Pull Request
+        if: env.allow_pull == 'true'
+        [cite_start]run: echo "Permitiendo Pull Request" [cite: 177]
+
+      - name: Impedir Pull Request
+        if: env.allow_pull == 'false'
+        run: |
+          echo "Build fallida. Impidiendo Pull Request"
+          exit 1 [cite: 178]
+      
+      - name: Guardar artefacto
+        uses: actions/upload-artifact@v3
+        with:
+          name: pull-request-log
+          path: allow_pull_request.txt
+          [cite_start]if-no-files-found: warn [cite: 179]
