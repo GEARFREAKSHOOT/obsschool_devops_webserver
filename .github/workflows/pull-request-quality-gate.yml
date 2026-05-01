@@ -1,0 +1,37 @@
+name: Pull Request Quality Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Analizar el código
+        run: echo "Realizando análisis de SAST"
+
+      - name: Comprobar requisitos
+        id: check_file
+        run: |
+          if [ -f "allow_pull_request.txt" ]; then
+            echo "allow_pull=true" >> $GITHUB_OUTPUT
+          else
+            echo "allow_pull=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Permitir Pull Request
+        if: steps.check_file.outputs.allow_pull == 'true'
+        run: echo "Permitiendo Pull Request"
+
+      - name: Impedir Pull Request
+        if: steps.check_file.outputs.allow_pull == 'false'
+        run: |
+          echo "Build fallida. Impidiendo Pull Request"
+          exit 1
